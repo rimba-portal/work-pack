@@ -9,7 +9,6 @@ use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Builder;
 use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -27,6 +26,7 @@ use Filament\Tables\Table;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Unique;
+use Rimba\PictureDatabase\Forms\Components\PicturePicker;
 use Rimba\WorkPack\Enums\StepInputType;
 use Rimba\WorkPack\Enums\WorkFunction;
 use Rimba\WorkPack\Http\UI\Team\Resources\WorkInstructionResource\Pages\CreateWorkInstruction;
@@ -49,7 +49,7 @@ class WorkInstructionResource extends Resource
             Hidden::make('block_id')->default(fn (): string => (string) Str::uuid()),
             Textarea::make('action')->required(),
             Textarea::make('key_points'),
-            FileUpload::make('visual_reference')->image()->imageEditor()->disk(config('work-pack.storage_disk'))->directory(config('work-pack.storage_directory')),
+            PicturePicker::make('visual_reference', asReference: true),
             Select::make('input_type')->options(StepInputType::class)->default('checkbox')->required(),
             TextInput::make('validation.min')->numeric(),
             TextInput::make('validation.max')->numeric(),

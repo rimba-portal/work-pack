@@ -7,7 +7,6 @@ namespace Rimba\WorkPack\Http\UI\Team\Resources;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -16,6 +15,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Rimba\PictureDatabase\Forms\Components\PicturePicker;
 use Rimba\WorkPack\Enums\PrerequisiteCategory;
 use Rimba\WorkPack\Enums\WorkFunction;
 use Rimba\WorkPack\Http\UI\Team\Resources\PrerequisiteResource\Pages\ManagePrerequisites;
@@ -33,7 +33,7 @@ class PrerequisiteResource extends Resource
             Select::make('work_function')->options(WorkFunction::class),
             TextInput::make('title')->required()->maxLength(255),
             Textarea::make('description'),
-            FileUpload::make('visual_reference')->image()->disk(config('work-pack.storage_disk'))->directory(config('work-pack.storage_directory')),
+            PicturePicker::make('visual_reference', asReference: true),
             Toggle::make('is_blocking_default')->default(true),
         ];
     }

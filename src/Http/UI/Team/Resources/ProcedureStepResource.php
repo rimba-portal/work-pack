@@ -7,7 +7,6 @@ namespace Rimba\WorkPack\Http\UI\Team\Resources;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -16,6 +15,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Rimba\PictureDatabase\Forms\Components\PicturePicker;
 use Rimba\WorkPack\Enums\StepInputType;
 use Rimba\WorkPack\Enums\WorkFunction;
 use Rimba\WorkPack\Http\UI\Team\Resources\ProcedureStepResource\Pages\ManageProcedureSteps;
@@ -32,7 +32,7 @@ class ProcedureStepResource extends Resource
             Select::make('work_function')->options(WorkFunction::class),
             Textarea::make('action')->required(),
             Textarea::make('key_points'),
-            FileUpload::make('visual_reference')->image()->disk(config('work-pack.storage_disk'))->directory(config('work-pack.storage_directory')),
+            PicturePicker::make('visual_reference', asReference: true),
             Select::make('input_type')->options(StepInputType::class)->default('checkbox')->required(),
             Section::make('Measurement limits')->schema([
                 TextInput::make('default_validation.min')->numeric(),

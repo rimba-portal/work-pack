@@ -11,6 +11,7 @@ It combines **centralized reusable libraries** (for Safety/Compliance Prerequisi
 *   **Function-Based Organization:** Top-level Filament v5 resource tabs filter Work Instructions by functional domain (`Operations`, `Technical`, `Administrative`) using neutral, audit-ready terminology.
 *   **4-Step Authoring Wizard (Filament v5 Schemas):** Guides authors through Document Control, Prerequisites & Safety, Step-by-Step Procedure Building, and Quality & Sign-Off rules.
 *   **Reusable Master Libraries:** Authors can search and select existing **Prerequisites** (PPE, Data Privacy, Tools, Hazards) and **Procedure Steps** (Action, Key Points, Visual Reference)—or create new library entries inline via modal forms.
+*   **Shared Pictures:** Visual references are selected from `rimba/picture-database`; execution evidence remains an uploaded file.
 *   **Version-Locked JSON Snapshots:** Selected library items compile into a version-locked `form_schema` JSON snapshot on save. Editing master library items later never silently alters published Work Instructions or historical execution logs.
 *   **Spatie Permission v8 Governance:** Granular permissions control who can manage libraries, author drafts, approve/publish revisions, and execute Work Instructions on the shop floor or at a desk.
 *   **Interactive Worker Execution Wizard:** Converts the saved JSON schema at runtime into a live, tablet-friendly Filament v5 Wizard with blocking safety checklists, numeric tolerance validation, photo/screenshot evidence uploads, and digital sign-off.
@@ -24,6 +25,7 @@ It combines **centralized reusable libraries** (for Safety/Compliance Prerequisi
 *   FilamentPHP `^5.0`
 *   Spatie Laravel-Permission `^8.0`
 *   Rimba Asas `^1.3`
+*   Rimba Picture Database `^1.0`
 
 ---
 
@@ -39,6 +41,7 @@ It combines **centralized reusable libraries** (for Safety/Compliance Prerequisi
    php artisan migrate
    ```
    The package provider loads its migrations directly; no migration publishing is needed.
+   The picture-database dependency also loads its own migration.
 
 3. **Seed Default Permissions (Spatie Permission v8):**
    Ensure Spatie's permission migrations have been published and migrated and your `User` model uses `Spatie\Permission\Traits\HasRoles`, then run:
@@ -58,6 +61,8 @@ It combines **centralized reusable libraries** (for Safety/Compliance Prerequisi
    ```bash
    php artisan storage:link
    ```
+   Picture-library references use the picture-database disk, while existing WorkPack
+   visual paths and execution evidence continue to use `work-pack.storage_disk`.
 
 ---
 

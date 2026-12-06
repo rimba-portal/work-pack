@@ -1,7 +1,11 @@
 <?php
 
 use Filament\Actions\Testing\TestAction;
+use Filament\Forms\Components\Select;
+use Filament\Infolists\Components\ImageEntry;
 use Livewire\Livewire;
+use Rimba\PictureDatabase\Models\Picture;
+use Rimba\PictureDatabase\Support\PictureReference;
 use Rimba\WorkPack\Enums\WorkInstructionStatus;
 use Rimba\WorkPack\Http\UI\Team\Resources\WorkInstructionResource\Pages\CreateWorkInstruction;
 use Rimba\WorkPack\Http\UI\Team\Resources\WorkInstructionResource\Pages\EditWorkInstruction;
@@ -112,4 +116,25 @@ it('creates library entries inline and snapshots them', function (): void {
     $workInstruction = WorkInstruction::query()->where('document_id', 'WI-003')->firstOrFail();
     expect($workInstruction->metadata['prerequisites'][0]['title'])->toBe('Protection')
         ->and($workInstruction->form_schema[0]['data']['action'])->toBe('Inspect');
+});
+
+it('selects a library picture in a procedure block and saves the reference', function (): void {
+    config()->set('work-pack.enforce_permissions', false);
+    $this->actingAs(TestUser::create(['name' => 'Author']));
+    $picture = Picture::create(['category' => 'Safety', 'caption' => 'Wear gloves', 'image_url' => 'picture-database/gloves.png']);
+    Livewire::test(CreateWorkInstruction::class)
+        ->set('data.work_function', 'operations')->set('data.document_id', 'WI-IMAGE')
+        ->set('data.version', '1.0')->set('data.title', 'Protect hands')
+        ->set('data.form_schema', ['first' => ['type' => 'custom_step', 'data' => ['action' => 'Wear gloves', 'input_type' => 'checkbox']]])
+        ->mountAction(TestAction::make('selectPicture')->schemaComponent('form_schema.first.data.visual_reference', 'form'))
+        ->assertSchemaComponentExists('picture_id', checkComponentUsing: fn (Select $component): bool => array_key_exists($picture->getKey(), $component->getSearchResults('gloves'))
+            && array_key_exists($picture->getKey(), $component->getSearchResults('Safety'))
+            && ! array_key_exists($picture->getKey(), $component->getSearchResults('missing')))
+        ->setActionData(['picture_id' => $picture->getKey()])
+        ->assertSchemaComponentExists('preview', checkComponentUsing: fn (ImageEntry $component): bool => $component->getState() === $picture->image_url)
+        ->callMountedAction()
+        ->assertHasNoErrors()
+        ->call('create')->assertHasNoErrors();
+    $instruction = WorkInstruction::query()->where('document_id', 'WI-IMAGE')->firstOrFail();
+    expect($instruction->form_schema[0]['data']['visual_reference'])->toBe(PictureReference::make($picture->image_url));
 });

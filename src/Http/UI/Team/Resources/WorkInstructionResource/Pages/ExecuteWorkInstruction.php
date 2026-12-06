@@ -18,6 +18,7 @@ use Filament\Schemas\Components\Wizard;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Locked;
+use Rimba\PictureDatabase\Support\PictureReference;
 use Rimba\WorkPack\Enums\ExecutionStatus;
 use Rimba\WorkPack\Enums\StepInputType;
 use Rimba\WorkPack\Http\UI\Team\Resources\WorkInstructionResource;
@@ -56,8 +57,7 @@ class ExecuteWorkInstruction extends Page
 
             $prerequisites[] = $field;
             if (! empty($item['visual_reference'])) {
-                $prerequisites[] = ImageEntry::make("prerequisite_visual_{$index}")->hiddenLabel()
-                    ->state($item['visual_reference'])->disk(config('work-pack.storage_disk'));
+                $prerequisites[] = $this->visualEntry("prerequisite_visual_{$index}", $item['visual_reference']);
             }
         }
 
@@ -84,8 +84,7 @@ class ExecuteWorkInstruction extends Page
             };
             $steps[] = $field->label($label)->helperText($data['key_points'] ?? null);
             if (! empty($data['visual_reference'])) {
-                $steps[] = ImageEntry::make("step_visual_{$index}")->hiddenLabel()
-                    ->state($data['visual_reference'])->disk(config('work-pack.storage_disk'));
+                $steps[] = $this->visualEntry("step_visual_{$index}", $data['visual_reference']);
             }
         }
 
@@ -119,5 +118,12 @@ class ExecuteWorkInstruction extends Page
         app(WorkInstructionService::class)->complete($this->record, auth()->user(), $this->form->getState(), $this->startedAt);
         Notification::make()->title('Execution recorded')->success()->send();
         $this->redirect(WorkInstructionResource::getUrl('index'));
+    }
+
+    private function visualEntry(string $name, string $reference): ImageEntry
+    {
+        $disk = PictureReference::isReference($reference) ? config('picture-database.disk') : config('work-pack.storage_disk');
+
+        return ImageEntry::make($name)->hiddenLabel()->state(PictureReference::path($reference))->disk($disk);
     }
 }

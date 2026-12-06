@@ -26,6 +26,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Facades\Schema;
 use Livewire\LivewireServiceProvider;
 use Orchestra\Testbench\TestCase as Orchestra;
+use Rimba\PictureDatabase\PictureDatabaseServiceProvider;
 use Rimba\WorkPack\WorkPackServiceProvider;
 use Spatie\Permission\PermissionServiceProvider;
 use Spatie\Permission\Traits\HasRoles;
@@ -67,6 +68,7 @@ abstract class TestCase extends Orchestra
             WidgetsServiceProvider::class,
             FilamentServiceProvider::class,
             PermissionServiceProvider::class,
+            PictureDatabaseServiceProvider::class,
             WorkPackServiceProvider::class,
             TestPanelProvider::class,
         ];
@@ -92,6 +94,8 @@ abstract class TestCase extends Orchestra
         (require $permissionPath.'/database/migrations/create_permission_tables.php.stub')->up();
         $migrator = app('migrator');
         $migrator->getRepository()->createRepository();
+        $picturePath = dirname((new \ReflectionClass(PictureDatabaseServiceProvider::class))->getFileName(), 2);
+        $migrator->run($picturePath.'/database/migrations');
         $migrator->run(__DIR__.'/../database/migrations');
     }
 }
