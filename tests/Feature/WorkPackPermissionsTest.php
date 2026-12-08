@@ -12,7 +12,7 @@ use Rimba\WorkPack\Tests\TestUser;
 use Spatie\Permission\Models\Permission;
 
 it('registers its migrations with the host application', function (): void {
-    $paths = array_map('realpath', app('migrator')->paths());
+    $paths = array_map(realpath(...), app('migrator')->paths());
     expect($paths)->toContain(realpath(__DIR__.'/../../database/migrations'));
 });
 
