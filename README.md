@@ -6,6 +6,34 @@ It combines **centralized reusable libraries** (for Safety/Compliance Prerequisi
 
 ---
 
+## Package Overview
+
+```mermaid
+flowchart TD
+    Author["Author"] --> Wizard["4-step authoring wizard"]
+    Prereqs["Prerequisite library"] -->|Snapshot selections| Wizard
+    Steps["Procedure step library"] -->|Snapshot selections| Wizard
+    Pictures["Picture database"] -->|Visual references| Prereqs
+    Pictures -->|Visual references| Steps
+    Wizard -->|Document control, prerequisites, procedure, quality| Draft["Draft work instruction"]
+    Draft -->|Publish| Published["Published instruction and version"]
+    Published -->|Create revision| Draft
+    Published -->|Saved metadata and form schema| Execution["3-step execution wizard"]
+    Worker["Authorized worker"] --> Execution
+    Execution --> Checks["Prerequisite checks"]
+    Checks --> Procedure["Procedure responses and evidence"]
+    Procedure --> Signoff["Result and digital sign-off"]
+    Signoff --> Record["Versioned execution record"]
+    Permissions["Spatie permissions and policies"] -.-> Wizard
+    Permissions -.-> Execution
+```
+
+Library selections are copied into the instruction's metadata and form schema, so later
+library edits do not change saved instructions. Published instructions are immutable;
+revisions create a new draft while retaining the original version.
+
+---
+
 ## Key Features
 
 *   **Function-Based Organization:** Top-level Filament v5 resource tabs filter Work Instructions by functional domain (`Operations`, `Technical`, `Administrative`) using neutral, audit-ready terminology.
