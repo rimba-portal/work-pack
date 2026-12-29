@@ -19,7 +19,7 @@ class SchemaCompiler
             'category' => $item->category->value,
             'title' => $item->title,
             'description' => $item->description,
-            'visual_reference' => $item->visual_reference,
+            'media_id' => $item->media_id,
             'is_blocking' => $item->is_blocking_default,
         ];
     }
@@ -31,7 +31,7 @@ class SchemaCompiler
             'code' => $item->code,
             'action' => $item->action,
             'key_points' => $item->key_points,
-            'visual_reference' => $item->visual_reference,
+            'media_id' => $item->media_id,
             'input_type' => $item->input_type->value,
             'validation' => $item->default_validation ?? [],
         ];

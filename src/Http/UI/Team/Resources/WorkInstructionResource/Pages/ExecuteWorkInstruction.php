@@ -9,7 +9,6 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
-use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\Concerns\InteractsWithRecord;
@@ -18,7 +17,7 @@ use Filament\Schemas\Components\Wizard;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Locked;
-use Rimba\PictureDatabase\Support\PictureReference;
+use Rimba\MediaLibrary\Filament\Infolists\MediaEntry;
 use Rimba\WorkPack\Enums\ExecutionStatus;
 use Rimba\WorkPack\Enums\StepInputType;
 use Rimba\WorkPack\Http\UI\Team\Resources\WorkInstructionResource;
@@ -56,8 +55,9 @@ class ExecuteWorkInstruction extends Page
             }
 
             $prerequisites[] = $field;
-            if (! empty($item['visual_reference'])) {
-                $prerequisites[] = $this->visualEntry("prerequisite_visual_{$index}", $item['visual_reference']);
+            if (! empty($item['media_id'])) {
+                $prerequisites[] = MediaEntry::make("prerequisite_media_{$index}")
+                    ->hiddenLabel()->state($item['media_id'])->kinds(['image', 'video']);
             }
         }
 
@@ -83,8 +83,9 @@ class ExecuteWorkInstruction extends Page
                 default => throw new \LogicException('The instruction contains an invalid input type.'),
             };
             $steps[] = $field->label($label)->helperText($data['key_points'] ?? null);
-            if (! empty($data['visual_reference'])) {
-                $steps[] = $this->visualEntry("step_visual_{$index}", $data['visual_reference']);
+            if (! empty($data['media_id'])) {
+                $steps[] = MediaEntry::make("step_media_{$index}")
+                    ->hiddenLabel()->state($data['media_id'])->kinds(['image', 'video']);
             }
         }
 
@@ -118,12 +119,5 @@ class ExecuteWorkInstruction extends Page
         app(WorkInstructionService::class)->complete($this->record, auth()->user(), $this->form->getState(), $this->startedAt);
         Notification::make()->title('Execution recorded')->success()->send();
         $this->redirect(WorkInstructionResource::getUrl('index'));
-    }
-
-    private function visualEntry(string $name, string $reference): ImageEntry
-    {
-        $disk = PictureReference::isReference($reference) ? config('picture-database.disk') : config('work-pack.storage_disk');
-
-        return ImageEntry::make($name)->hiddenLabel()->state(PictureReference::path($reference))->disk($disk);
     }
 }

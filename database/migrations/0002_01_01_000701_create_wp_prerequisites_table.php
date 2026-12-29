@@ -15,7 +15,7 @@ return new class extends Migration
             $table->string('work_function')->nullable();
             $table->string('title');
             $table->text('description')->nullable();
-            $table->string('visual_reference')->nullable();
+            $table->uuid('media_id')->nullable();
             $table->boolean('is_blocking_default')->default(true);
             $table->timestamps();
         });

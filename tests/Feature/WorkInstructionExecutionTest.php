@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
-use Rimba\PictureDatabase\Support\PictureReference;
+use Rimba\MediaLibrary\Models\Media;
 use Rimba\WorkPack\Enums\WorkInstructionStatus;
 use Rimba\WorkPack\Http\UI\Team\Resources\WorkInstructionResource\Pages\ExecuteWorkInstruction;
 use Rimba\WorkPack\Models\WorkInstruction;
@@ -57,26 +57,45 @@ it('denies access to the execution page without execute permission', function ()
     expect($instruction->executions()->count())->toBe(0);
 });
 
-it('renders library and legacy visuals from their respective disks', function (): void {
+it('renders Media Library images and videos during execution', function (): void {
     config()->set('work-pack.enforce_permissions', false);
-    Storage::fake('legacy');
-    Storage::fake('pictures');
-    config()->set('work-pack.storage_disk', 'legacy');
-    config()->set('picture-database.disk', 'pictures');
-    Storage::disk('legacy')->buildTemporaryUrlsUsing(fn (string $path): string => 'https://legacy.test/'.$path);
-    Storage::disk('pictures')->buildTemporaryUrlsUsing(fn (string $path): string => 'https://pictures.test/'.$path);
-    Storage::disk('legacy')->put('old/photo.png', 'legacy');
-    Storage::disk('pictures')->put('picture-database/new.png', 'picture');
+    Storage::fake('media');
+    Storage::disk('media')->put('media/safety.png', 'image');
+    Storage::disk('media')->put('media/training.mp4', 'video');
+    $image = Media::query()->create([
+        'caption' => 'Safety', 'disk' => 'media', 'path' => 'media/safety.png', 'mime_type' => 'image/png',
+    ]);
+    $video = Media::query()->create([
+        'caption' => 'Training', 'disk' => 'media', 'path' => 'media/training.mp4', 'mime_type' => 'video/mp4',
+    ]);
     $this->actingAs(TestUser::create(['name' => 'Worker']));
     $instruction = WorkInstruction::factory()->create([
         'status' => WorkInstructionStatus::Published,
-        'metadata' => ['prerequisites' => [['title' => 'Safety', 'is_blocking' => false, 'visual_reference' => 'old/photo.png']]],
+        'metadata' => ['prerequisites' => [[
+            'title' => 'Safety', 'is_blocking' => false, 'media_id' => $image->getKey(),
+        ]]],
         'form_schema' => [['type' => 'custom_step', 'data' => [
-            'block_id' => 'step-1', 'input_type' => 'checkbox', 'action' => 'Check',
-            'visual_reference' => PictureReference::make('picture-database/new.png'),
+            'block_id' => 'step-1', 'input_type' => 'checkbox', 'action' => 'Watch',
+            'media_id' => $video->getKey(),
         ]]],
     ]);
     Livewire::test(ExecuteWorkInstruction::class, ['record' => $instruction->getKey()])
-        ->assertSee('https://legacy.test/old/photo.png', false)
-        ->assertSee('https://pictures.test/picture-database/new.png', false);
+        ->assertSee($image->url, false)
+        ->assertSee($video->url, false)
+        ->assertSee('Safety')
+        ->assertSee('Training');
+});
+
+it('does not render deleted or unauthorized media as an unvalidated file path', function (): void {
+    config()->set('work-pack.enforce_permissions', false);
+    $this->actingAs(TestUser::create(['name' => 'Worker']));
+    $instruction = WorkInstruction::factory()->create([
+        'status' => WorkInstructionStatus::Published,
+        'metadata' => ['prerequisites' => [[
+            'title' => 'Safety', 'is_blocking' => false,
+            'media_id' => '00000000-0000-4000-8000-000000000000',
+        ]]],
+    ]);
+    Livewire::test(ExecuteWorkInstruction::class, ['record' => $instruction->getKey()])
+        ->assertSee('No media selected or media unavailable.');
 });

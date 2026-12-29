@@ -14,7 +14,7 @@ return new class extends Migration
             $table->string('work_function')->nullable();
             $table->text('action');
             $table->text('key_points')->nullable();
-            $table->string('visual_reference')->nullable();
+            $table->uuid('media_id')->nullable();
             $table->string('input_type')->default('checkbox');
             $table->json('default_validation')->nullable();
             $table->timestamps();

@@ -15,7 +15,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Rimba\PictureDatabase\Forms\Components\PicturePicker;
+use Rimba\MediaLibrary\Filament\Forms\MediaPicker;
 use Rimba\WorkPack\Enums\StepInputType;
 use Rimba\WorkPack\Enums\WorkFunction;
 use Rimba\WorkPack\Http\UI\Team\Resources\ProcedureStepResource\Pages\ManageProcedureSteps;
@@ -32,7 +32,7 @@ class ProcedureStepResource extends Resource
             Select::make('work_function')->options(WorkFunction::class),
             Textarea::make('action')->required(),
             Textarea::make('key_points'),
-            PicturePicker::make('visual_reference', asReference: true),
+            MediaPicker::make('media_id')->label('Reference media')->kinds(['image', 'video']),
             Select::make('input_type')->options(StepInputType::class)->default('checkbox')->required(),
             Section::make('Measurement limits')->schema([
                 TextInput::make('default_validation.min')->numeric(),

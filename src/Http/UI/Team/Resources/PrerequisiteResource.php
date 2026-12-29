@@ -15,7 +15,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Rimba\PictureDatabase\Forms\Components\PicturePicker;
+use Rimba\MediaLibrary\Filament\Forms\MediaPicker;
 use Rimba\WorkPack\Enums\PrerequisiteCategory;
 use Rimba\WorkPack\Enums\WorkFunction;
 use Rimba\WorkPack\Http\UI\Team\Resources\PrerequisiteResource\Pages\ManagePrerequisites;
@@ -33,7 +33,7 @@ class PrerequisiteResource extends Resource
             Select::make('work_function')->options(WorkFunction::class),
             TextInput::make('title')->required()->maxLength(255),
             Textarea::make('description'),
-            PicturePicker::make('visual_reference', asReference: true),
+            MediaPicker::make('media_id')->label('Reference media')->kinds(['image', 'video']),
             Toggle::make('is_blocking_default')->default(true),
         ];
     }

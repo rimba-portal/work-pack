@@ -26,7 +26,7 @@ use Filament\Tables\Table;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Unique;
-use Rimba\PictureDatabase\Forms\Components\PicturePicker;
+use Rimba\MediaLibrary\Filament\Forms\MediaPicker;
 use Rimba\WorkPack\Enums\StepInputType;
 use Rimba\WorkPack\Enums\WorkFunction;
 use Rimba\WorkPack\Http\UI\Team\Resources\WorkInstructionResource\Pages\CreateWorkInstruction;
@@ -49,7 +49,7 @@ class WorkInstructionResource extends Resource
             Hidden::make('block_id')->default(fn (): string => (string) Str::uuid()),
             Textarea::make('action')->required(),
             Textarea::make('key_points'),
-            PicturePicker::make('visual_reference', asReference: true),
+            MediaPicker::make('media_id')->label('Reference media')->kinds(['image', 'video']),
             Select::make('input_type')->options(StepInputType::class)->default('checkbox')->required(),
             TextInput::make('validation.min')->numeric(),
             TextInput::make('validation.max')->numeric(),
@@ -93,7 +93,7 @@ class WorkInstructionResource extends Resource
                                 }
                             }),
                         Hidden::make('code'), Hidden::make('category'), Hidden::make('title'),
-                        Hidden::make('description'), Hidden::make('visual_reference'),
+                        Hidden::make('description'), Hidden::make('media_id'),
                         Toggle::make('is_blocking')->default(true),
                     ]),
                 ]),
